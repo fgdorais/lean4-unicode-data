@@ -7,6 +7,7 @@ module
 public import UnicodeData.Aliases
 public import UnicodeData.Basic
 public import UnicodeData.CaseFolding
+public import UnicodeData.DerivedBidiClass
 public import UnicodeData.DerivedCoreProperties
 public import UnicodeData.PropList
 public import UnicodeData.ScriptExtensions

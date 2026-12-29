@@ -19,6 +19,10 @@ public structure DerivedCoreProperties where
   public xidStart : Array (UInt32 × Option UInt32) := #[]
   /-- property `XID_Continue` -/
   public xidContinue : Array (UInt32 × Option UInt32) := #[]
+  /-- property `Grapheme_Base` -/
+  public graphemeBase : Array (UInt32 × Option UInt32) := #[]
+  /-- property `Grapheme_Extend` -/
+  public graphemeExtend : Array (UInt32 × Option UInt32) := #[]
 deriving Inhabited, Repr
 
 /-- Raw string from `DerivedCoreProperties.txt` -/
@@ -42,6 +46,10 @@ public def DerivedCoreProperties.data : Thunk DerivedCoreProperties := .mk fun _
       list := {list with xidStart := list.xidStart.push val}
     if record[1]! == "XID_Continue" then
       list := {list with xidContinue := list.xidContinue.push val}
+    if record[1]! == "Grapheme_Base" then
+      list := {list with graphemeBase := list.graphemeBase.push val}
+    if record[1]! == "Grapheme_Extend" then
+      list := {list with graphemeExtend := list.graphemeExtend.push val}
   return list
 
 /-- Binary search for the last entry with start at most `code` -/
@@ -83,6 +91,24 @@ public def DerivedCoreProperties.isXIDStart (code : UInt32) : Bool :=
 @[inline]
 public def DerivedCoreProperties.isXIDContinue (code : UInt32) : Bool :=
   let data := DerivedCoreProperties.data.get.xidContinue
+  if data.size == 0 || code < data[0]!.fst then false else
+    match data[find code data]! with
+    | (val, none) => code == val
+    | (_, some top) => code <= top
+
+/-- Check if code point has `Grapheme_Base` property from `DerivedCoreProperties.txt` -/
+@[inline]
+public def DerivedCoreProperties.isGraphemeBase (code : UInt32) : Bool :=
+  let data := DerivedCoreProperties.data.get.graphemeBase
+  if data.size == 0 || code < data[0]!.fst then false else
+    match data[find code data]! with
+    | (val, none) => code == val
+    | (_, some top) => code <= top
+
+/-- Check if code point has `Grapheme_Extend` property from `DerivedCoreProperties.txt` -/
+@[inline]
+public def DerivedCoreProperties.isGraphemeExtend (code : UInt32) : Bool :=
+  let data := DerivedCoreProperties.data.get.graphemeExtend
   if data.size == 0 || code < data[0]!.fst then false else
     match data[find code data]! with
     | (val, none) => code == val

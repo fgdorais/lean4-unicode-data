@@ -31,6 +31,18 @@ public structure PropList where
   public variationSelector : Array (UInt32 × Option UInt32) := #[]
   /-- property `Deprecated` -/
   deprecated : Array (UInt32 × Option UInt32) := #[]
+  /-- property `Other_ID_Start` -/
+  public otherIDStart : Array (UInt32 × Option UInt32) := #[]
+  /-- property `Other_ID_Continue` -/
+  public otherIDContinue : Array (UInt32 × Option UInt32) := #[]
+  /-- property `Pattern_Syntax` -/
+  public patternSyntax : Array (UInt32 × Option UInt32) := #[]
+  /-- property `Pattern_White_Space` -/
+  public patternWhiteSpace : Array (UInt32 × Option UInt32) := #[]
+  /-- property `ID_Compat_Math_Start` -/
+  public idCompatMathStart : Array (UInt32 × Option UInt32) := #[]
+  /-- property `ID_Compat_Math_Continue` -/
+  public idCompatMathContinue : Array (UInt32 × Option UInt32) := #[]
 deriving Inhabited, Repr
 
 /-- Raw string from `PropList.txt` -/
@@ -66,6 +78,18 @@ public def PropList.data : Thunk PropList := .mk fun _ => Id.run do
       list := {list with variationSelector := list.variationSelector.push val}
     if record[1]! == "Deprecated" then
       list := {list with deprecated := list.deprecated.push val}
+    if record[1]! == "Other_ID_Start" then
+      list := {list with otherIDStart := list.otherIDStart.push val}
+    if record[1]! == "Other_ID_Continue" then
+      list := {list with otherIDContinue := list.otherIDContinue.push val}
+    if record[1]! == "Pattern_Syntax" then
+      list := {list with patternSyntax := list.patternSyntax.push val}
+    if record[1]! == "Pattern_White_Space" then
+      list := {list with patternWhiteSpace := list.patternWhiteSpace.push val}
+    if record[1]! == "ID_Compat_Math_Start" then
+      list := {list with idCompatMathStart := list.idCompatMathStart.push val}
+    if record[1]! == "ID_Compat_Math_Continue" then
+      list := {list with idCompatMathContinue := list.idCompatMathContinue.push val}
   return list
 
 /-- Binary search for the last entry with start at most `code` -/
@@ -161,6 +185,60 @@ public def PropList.isVariationSelector (code : UInt32) : Bool :=
 @[inline]
 public def PropList.isDeprecated (code : UInt32) : Bool :=
   let data := PropList.data.get.deprecated
+  if data.size == 0 || code < data[0]!.fst then false else
+    match data[find code data]! with
+    | (val, none) => code == val
+    | (_, some top) => code <= top
+
+/-- Check if code point has `Other_ID_Start` property from `PropList.txt` -/
+@[inline]
+public def PropList.isOtherIDStart (code : UInt32) : Bool :=
+  let data := PropList.data.get.otherIDStart
+  if data.size == 0 || code < data[0]!.fst then false else
+    match data[find code data]! with
+    | (val, none) => code == val
+    | (_, some top) => code <= top
+
+/-- Check if code point has `Other_ID_Continue` property from `PropList.txt` -/
+@[inline]
+public def PropList.isOtherIDContinue (code : UInt32) : Bool :=
+  let data := PropList.data.get.otherIDContinue
+  if data.size == 0 || code < data[0]!.fst then false else
+    match data[find code data]! with
+    | (val, none) => code == val
+    | (_, some top) => code <= top
+
+/-- Check if code point has `Pattern_Syntax` property from `PropList.txt` -/
+@[inline]
+public def PropList.isPatternSyntax (code : UInt32) : Bool :=
+  let data := PropList.data.get.patternSyntax
+  if data.size == 0 || code < data[0]!.fst then false else
+    match data[find code data]! with
+    | (val, none) => code == val
+    | (_, some top) => code <= top
+
+/-- Check if code point has `Pattern_White_Space` property from `PropList.txt` -/
+@[inline]
+public def PropList.isPatternWhiteSpace (code : UInt32) : Bool :=
+  let data := PropList.data.get.patternWhiteSpace
+  if data.size == 0 || code < data[0]!.fst then false else
+    match data[find code data]! with
+    | (val, none) => code == val
+    | (_, some top) => code <= top
+
+/-- Check if code point has `ID_Compat_Math_Start` property from `PropList.txt` -/
+@[inline]
+public def PropList.isIDCompatMathStart (code : UInt32) : Bool :=
+  let data := PropList.data.get.idCompatMathStart
+  if data.size == 0 || code < data[0]!.fst then false else
+    match data[find code data]! with
+    | (val, none) => code == val
+    | (_, some top) => code <= top
+
+/-- Check if code point has `ID_Compat_Math_Continue` property from `PropList.txt` -/
+@[inline]
+public def PropList.isIDCompatMathContinue (code : UInt32) : Bool :=
+  let data := PropList.data.get.idCompatMathContinue
   if data.size == 0 || code < data[0]!.fst then false else
     match data[find code data]! with
     | (val, none) => code == val

@@ -6,6 +6,7 @@ module
 import Batteries.Data.Nat.Bisect
 import UnicodeBasic.CharacterDatabase
 import UnicodeBasic.Hangul
+import UnicodeData.DerivedBidiClass
 public import UnicodeBasic.Types
 
 namespace Unicode
@@ -48,7 +49,7 @@ public instance : Inhabited UnicodeData where
 
   Such a code point is either a noncharacter or reserved (unassigned). Its name is the
   corresponding code point label, `<noncharacter-NNNN>` or `<reserved-NNNN>`, as specified in
-  UAX #44, Section 4.2.5. -/
+  UAX #44, Section 4.2.5. Its bidi class is the default from `DerivedBidiClass.txt`. -/
 public def UnicodeData.mkNoncharacter (code : UInt32) : UnicodeData where
   code := code
   name :=
@@ -57,7 +58,7 @@ public def UnicodeData.mkNoncharacter (code : UInt32) : UnicodeData where
                           (code &&& 0xFFFFFFF0 == 0x0000FDE0) ||
                           (code &&& 0x0000FFFE == 0x0000FFFE)
     (if isNoncharacter then "<noncharacter-" else "<reserved-") ++ toHexStringRaw code ++ ">"
-  bidi := .BN
+  bidi := DerivedBidiClass.get code
   gc := .Cn
 
 /-- Make `UnicodeData` for generic control code point -/
